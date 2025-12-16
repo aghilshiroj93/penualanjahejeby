@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Penjualan Jahe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-gray-100">
+    <div class="flex min-h-screen">
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-green-700 text-white p-5">
+            <h1 class="text-xl font-bold mb-6"><i class="fas fa-seedling mr-2"></i>Jahe Dashboard</h1>
+            <button onclick="show('dashboard')"
+                class="flex items-center w-full text-left mb-3 p-2 hover:bg-green-600 rounded transition">
+                <i class="fas fa-chart-bar mr-3"></i> Dashboard
+            </button>
+            <button onclick="show('input')"
+                class="flex items-center w-full text-left mb-3 p-2 hover:bg-green-600 rounded transition">
+                <i class="fas fa-plus-circle mr-3"></i> Input
+            </button>
+            <button onclick="show('rekap')"
+                class="flex items-center w-full text-left p-2 hover:bg-green-600 rounded transition">
+                <i class="fas fa-list-alt mr-3"></i> Rekap
+            </button>
+            <div class="mt-8 text-sm text-green-200">
+                <p id="lastUpdate"></p>
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="flex-1 p-8">
+            <!-- DASHBOARD -->
+            <section id="dashboard">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">Dashboard Penjualan</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-green-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-money-bill-wave text-green-500 text-2xl mr-4"></i>
+                            <div>
+                                <p class="text-gray-500">Total Omzet</p>
+                                <h3 class="text-2xl font-bold text-gray-800" id="omzet">Rp 0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-blue-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-exchange-alt text-blue-500 text-2xl mr-4"></i>
+                            <div>
+                                <p class="text-gray-500">Jumlah Transaksi</p>
+                                <h3 class="text-2xl font-bold text-gray-800" id="transaksi">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-orange-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-weight-hanging text-orange-500 text-2xl mr-4"></i>
+                            <div>
+                                <p class="text-gray-500">Jahe Terjual</p>
+                                <h3 class="text-2xl font-bold text-gray-800" id="kg">0 kg</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-lg font-bold mb-4">5 Transaksi Terbaru</h3>
+                    <div id="recentTransactions" class="overflow-x-auto">
+                        <!-- Data akan dimuat di sini -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- INPUT -->
+            <section id="input" class="hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">Input Penjualan Baru</h2>
+                <div class="bg-white p-6 rounded-xl shadow-lg max-w-2xl">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="tanggal">Tanggal Penjualan</label>
+                        <input id="tanggal" type="date"
+                            class="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-green-500"
+                            value="<?php echo date('Y-m-d'); ?>">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="jumlah">Jumlah (kg)</label>
+                            <input id="jumlah" type="number" step="0.1" min="0" placeholder="Contoh: 5.5"
+                                class="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="harga">Harga per kg (Rp)</label>
+                            <input id="harga" type="number" min="0" placeholder="Contoh: 25000"
+                                class="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-green-500">
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2" for="catatan">Catatan (Opsional)</label>
+                        <textarea id="catatan" placeholder="Contoh: Dijual ke pasar induk"
+                            class="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-green-500"
+                            rows="3"></textarea>
+                    </div>
+
+                    <div class="flex items-center mb-4">
+                        <div class="bg-green-50 p-4 rounded-lg flex-1 mr-4">
+                            <p class="text-gray-600">Total Penjualan:</p>
+                            <h4 class="text-xl font-bold text-green-700" id="totalPreview">Rp 0</h4>
+                        </div>
+                        <button onclick="simpan()"
+                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium flex items-center transition">
+                            <i class="fas fa-save mr-2"></i> Simpan Data
+                        </button>
+                    </div>
+
+                    <div id="message" class="mt-4"></div>
+                </div>
+            </section>
+
+            <!-- REKAP -->
+            <section id="rekap" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Rekap Penjualan</h2>
+                    <button onclick="exportData()"
+                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center">
+                        <i class="fas fa-file-export mr-2"></i> Export Data
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-green-600 text-white">
+                                <tr>
+                                    <th class="p-4 text-left">Tanggal</th>
+                                    <th class="p-4 text-left">Jumlah (kg)</th>
+                                    <th class="p-4 text-left">Harga per kg</th>
+                                    <th class="p-4 text-left">Total</th>
+                                    <th class="p-4 text-left">Catatan</th>
+                                    <th class="p-4 text-left">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel" class="divide-y divide-gray-200">
+                                <!-- Data akan dimuat di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="loading" class="p-8 text-center text-gray-500">
+                        <i class="fas fa-spinner fa-spin mr-2"></i> Memuat data...
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // GANTI DENGAN URL APPS SCRIPT ANDA
+        // Cara dapatkan URL: 
+        // 1. Deploy Apps Script sebagai Web App
+        // 2. Pilih "Execute as me" dan "Anyone" untuk akses
+        const API = "https://script.google.com/macros/s/AKfycbwIeIR0o6sbDQQt5CkA-c9sEINbtnb9X0eqekcxxRp2B5NhJ0VBkYtt4Ed16eOrUILP/exec";
+
+        // Variabel global untuk data
+        let salesData = [];
+
+        function show(id) {
+            document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+            document.getElementById(id).classList.remove("hidden");
+
+            // Jika ke rekap, refresh data
+            if (id === 'rekap') {
+                load();
+            }
+        }
+
+        // Hitung total real-time
+        function updateTotalPreview() {
+            const jumlah = parseFloat(document.getElementById('jumlah').value) || 0;
+            const harga = parseFloat(document.getElementById('harga').value) || 0;
+            const total = jumlah * harga;
+            document.getElementById('totalPreview').textContent =
+                'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        // Event listener untuk input
+        document.getElementById('jumlah').addEventListener('input', updateTotalPreview);
+        document.getElementById('harga').addEventListener('input', updateTotalPreview);
+
+        // Format tanggal
+        function formatDate(dateString) {
+            const options = { day: '2-digit', month: 'long', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        // Format mata uang
+        function formatCurrency(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        // Simpan data
+        async function simpan() {
+            const tanggal = document.getElementById('tanggal').value;
+            const jumlah = document.getElementById('jumlah').value;
+            const harga = document.getElementById('harga').value;
+
+            // Validasi
+            if (!tanggal || !jumlah || !harga) {
+                showMessage('Harap isi semua field yang wajib!', 'error');
+                return;
+            }
+
+            const data = {
+                tanggal: tanggal,
+                jumlah_kg: parseFloat(jumlah),
+                harga_per_kg: parseInt(harga),
+                catatan: document.getElementById('catatan').value
+            };
+
+            try {
+                showMessage('Menyimpan data...', 'info');
+
+                const response = await fetch(API, {
+                    method: "POST",
+                    mode: 'no-cors', // Penting untuk Google Apps Script
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                // Reset form
+                document.getElementById('jumlah').value = '';
+                document.getElementById('harga').value = '';
+                document.getElementById('catatan').value = '';
+                document.getElementById('totalPreview').textContent = 'Rp 0';
+
+                showMessage('✅ Data berhasil disimpan!', 'success');
+
+                // Tunggu sebentar lalu load ulang data
+                setTimeout(load, 1500);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Gagal menyimpan data', 'error');
+            }
+        }
+
+        // Tampilkan pesan
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `
+                <div class="p-3 rounded-lg ${type === 'success' ? 'bg-green-100 text-green-700' :
+                    type === 'error' ? 'bg-red-100 text-red-700' :
+                        'bg-blue-100 text-blue-700'}">
+                    ${text}
+                </div>
+            `;
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        // Load data dari Google Sheets
+        async function load() {
+            try {
+                document.getElementById('loading').classList.remove('hidden');
+
+                const response = await fetch(API + '?t=' + new Date().getTime());
+                const d = await response.json();
+
+                // Simpan data global
+                salesData = d.data || [];
+
+                // Update dashboard
+                document.getElementById('omzet').textContent = formatCurrency(d.omzet || 0);
+                document.getElementById('transaksi').textContent = d.transaksi || 0;
+                document.getElementById('kg').textContent = (d.total_kg || 0) + ' kg';
+
+                // Update last update time
+                document.getElementById('lastUpdate').textContent =
+                    `Update: ${new Date().toLocaleTimeString('id-ID')}`;
+
+                // Update tabel rekap
+                updateRekapTable();
+
+                // Update recent transactions
+                updateRecentTransactions();
+
+                document.getElementById('loading').classList.add('hidden');
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('loading').innerHTML =
+                    '<p class="text-red-500">Gagal memuat data</p>';
+            }
+        }
+
+        // Update tabel rekap
+        function updateRekapTable() {
+            const tabel = document.getElementById('tabel');
+
+            if (!salesData || salesData.length === 0) {
+                tabel.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-gray-500">
+                            <i class="fas fa-database mr-2"></i> Belum ada data penjualan
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            salesData.forEach((x, index) => {
+                html += `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-4">${x.tanggal}</td>
+                    <td class="p-4">${x.jumlah_kg} kg</td>
+                    <td class="p-4">${formatCurrency(x.harga_per_kg)}</td>
+                    <td class="p-4 font-bold">${formatCurrency(x.total)}</td>
+                    <td class="p-4">${x.catatan || '-'}</td>
+                    <td class="p-4">
+                        <button onclick="hapusData(${index})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            });
+
+            tabel.innerHTML = html;
+        }
+
+        // Update transaksi terbaru
+        function updateRecentTransactions() {
+            const container = document.getElementById('recentTransactions');
+
+            if (!salesData || salesData.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Belum ada transaksi</p>';
+                return;
+            }
+
+            // Ambil 5 transaksi terbaru
+            const recent = [...salesData].reverse().slice(0, 5);
+
+            let html = '<div class="space-y-3">';
+            recent.forEach(x => {
+                html += `
+                <div class="flex justify-between items-center p-3 border border-gray-200 rounded-lg">
+                    <div>
+                        <p class="font-medium">${x.tanggal}</p>
+                        <p class="text-sm text-gray-600">${x.catatan || 'Tanpa catatan'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold">${formatCurrency(x.total)}</p>
+                        <p class="text-sm text-gray-600">${x.jumlah_kg} kg</p>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        // Hapus data (simulasi)
+        function hapusData(index) {
+            if (confirm('Apakah yakin ingin menghapus data ini?')) {
+                // Catatan: Untuk hapus data sebenarnya, perlu backend lebih kompleks
+                alert('Fitur hapus memerlukan implementasi backend tambahan');
+            }
+        }
+
+        // Export data
+        function exportData() {
+            if (!salesData || salesData.length === 0) {
+                alert('Tidak ada data untuk diexport');
+                return;
+            }
+
+            // Buat CSV
+            let csv = 'Tanggal,Jumlah (kg),Harga per kg,Total,Catatan\n';
+            salesData.forEach(x => {
+                csv += `"${x.tanggal}",${x.jumlah_kg},${x.harga_per_kg},${x.total},"${x.catatan || ''}"\n`;
+            });
+
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rekap_penjualan_jahe_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Load data saat pertama kali
+        document.addEventListener('DOMContentLoaded', function () {
+            load();
+            // Set tanggal default ke hari ini
+            document.getElementById('tanggal').valueAsDate = new Date();
+        });
+
+        // Auto refresh setiap 30 detik
+        setInterval(load, 30000);
+    </script>
+</body>
+
+</html>
